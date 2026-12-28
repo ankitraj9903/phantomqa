@@ -19,9 +19,9 @@ The planned runtime uses direct calls to **Nebius Token Factory** with **NVIDIA 
 
 ```text
 Persona swarm → Nebius Token Factory (NVIDIA models)
-             → Nebius AI Cloud (Playwright workers)
-             → Tavily (live WCAG/security verification)
-             → Composio (GitHub Issues)
+              → Nebius AI Cloud (Playwright workers)
+              → Tavily (live WCAG/security verification)
+              → Composio (GitHub Issues)
 ```
 
 ## Setup
@@ -39,27 +39,19 @@ Copy `.env.example` to `.env`, then fill in the values for the services you conf
 
 ## Quickstart
 
-```bash
-git clone https://github.com/ankitraj9903/phantomqa.git
-cd phantomqa
-python -m venv .venv
-```
-
-Activate the environment and create your local environment file:
+The commands below describe the intended backend and frontend layout. The runtime folders are not part of this starter scaffold yet.
 
 ```bash
-# macOS / Linux
-source .venv/bin/activate
-cp .env.example .env
-```
+cp .env.example .env          # add keys, or leave empty for Demo Mode
 
-```powershell
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-Copy-Item .env.example .env
-```
+# Backend
+cd backend && python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && playwright install chromium   # Linux also: playwright install-deps chromium
+uvicorn app.main:app --reload --port 8000
 
-Fill in the service keys you have. This repository currently contains the project scaffold; a runnable QA command will be documented when the runtime is added.
+# Frontend (second terminal)
+cd frontend && npm install && npm run dev                        # http://localhost:5173
+```
 
 ## Hackathon submission
 
