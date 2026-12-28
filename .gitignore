@@ -1,60 +1,27 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Virtual environments
 .venv/
 venv/
-ENV/
-env/
-
-# Python packaging and test artifacts
-build/
-dist/
-*.egg-info/
-.eggs/
 .pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.nox/
-
-# Type checker and linter caches
 .mypy_cache/
-.dmypy.json
-dmypy.json
-.pyre/
 .ruff_cache/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Node.js
+# Node
 node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-.npm/
-.pnp.*
-
-# Node build and coverage output
-.next/
-.nuxt/
-.output/
-dist-node/
-coverage/
+dist/
 *.tsbuildinfo
-
-# Environment and secrets
+# Secrets & local state
 .env
 .env.*
 !.env.example
-
-# Editors and operating systems
-.vscode/
-.idea/
+*.db
+*.db-journal
+*.sqlite3
+# Playwright / test artifacts
+playwright-report/
+test-results/
+.playwright/
+# OS / editor
 .DS_Store
-Thumbs.db
+.idea/
+.vscode/

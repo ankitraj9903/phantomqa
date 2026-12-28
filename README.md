@@ -1,58 +1,127 @@
-# PhantomQA
+# PhantomQA — AI Adversarial QA Swarm
 
-**PhantomQA** is an AI adversarial QA swarm for testing websites through the eyes of four distinct users. Each persona explores a target experience, reports friction and defects with reproducible evidence, and helps teams catch issues before real users do.
+[![License: MIT](https://img.shields.io/badge/license-MIT-B8FF2C.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.11-22D3EE)
+![React](https://img.shields.io/badge/react-18-22D3EE)
 
-## Project overview
+Point PhantomQA at any web app URL. Four adversarial AI personas attack it in parallel, high/medium findings are verified against live WCAG / security / UX standards, and the results are exported as reproducible, prioritized **GitHub Issues**.
 
-The swarm coordinates four adversarial AI user personas:
+## Powered by
 
-- **Impatient Commuter** — moves quickly, uses a small screen, and tests whether key journeys still work when attention and time are limited.
-- **Accessibility Auditor** — probes keyboard navigation, focus behavior, labels, contrast, semantic structure, and other accessibility barriers.
-- **Hostile Tester** — deliberately tries unexpected inputs, broken flows, edge cases, and security-relevant interactions.
-- **Non-Native Reader** — checks whether instructions, labels, and error messages remain understandable for readers with varied English proficiency.
+| | |
+|---|---|
+| **NVIDIA Nemotron on Nebius Token Factory** | All persona analysis runs on an open NVIDIA Nemotron model served by Nebius Token Factory. The backend calls `POST https://api.tokenfactory.nebius.com/v1/chat/completions` **directly** with `Authorization: Bearer $NEBIUS_API_KEY` — no OpenRouter or other router. Model is set by `NEBIUS_MODEL` (default `nvidia/Llama-3_1-Nemotron-Ultra-253B-v1`) or per scan in the UI. |
+| **Nebius AI Cloud** | Inference infrastructure: latency and token usage of every Token Factory call are tracked and shown in the telemetry strip. |
+| **Tavily** | Every critical/high/medium finding is verified with a live `POST https://api.tavily.com/search`; matching standards pages are attached as citations. |
+| **Composio** | Findings are exported as GitHub Issues through Composio (`GITHUB_CREATE_AN_ISSUE`), falling back to the GitHub REST API, then to downloadable Markdown/JSON. |
 
-PhantomQA is a hackathon project scaffold. The runtime, browser-worker orchestration, and integrations will be added as the project is built.
+## The swarm
+
+| Persona | Hunts for |
+|---|---|
+| Impatient Commuter | UX friction, dead ends, excessive clicks, mobile layout issues |
+| Accessibility Auditor | WCAG 2.2 AA violations, missing labels/alt, focus traps, heading skips |
+| Hostile Tester | Malformed input, XSS / HTML injection surfaces, error leakage, prompt-injection exposure |
+| Non-Native Reader | Jargon, ambiguous CTAs, cryptic errors, poor scannability |
 
 ## Architecture
 
-The planned runtime uses direct calls to **Nebius Token Factory** with **NVIDIA Nemotron** (or other NVIDIA open-source models) to plan and reason through persona-driven tests. **Nebius AI Cloud** will host scalable **Playwright** browser workers that exercise target sites. **Tavily** will provide live lookups for WCAG guidance and security verification, while **Composio** will automate GitHub Issue creation for actionable findings.
-
-```text
-Persona swarm → Nebius Token Factory (NVIDIA models)
-              → Nebius AI Cloud (Playwright workers)
-              → Tavily (live WCAG/security verification)
-              → Composio (GitHub Issues)
+```mermaid
+flowchart LR
+  UI[React + Vite UI] -- REST / SSE --> API[FastAPI]
+  API --> SSRF{SSRF guard}
+  SSRF --> PW[Playwright crawler<br/>desktop 1440x900 + mobile 390x844]
+  PW --> SNAP[(Page snapshot:<br/>DOM, a11y, console, network, screenshot)]
+  SNAP --> P1[Impatient Commuter]
+  SNAP --> P2[Accessibility Auditor]
+  SNAP --> P3[Hostile Tester]
+  SNAP --> P4[Non-Native Reader]
+  P1 & P2 & P3 & P4 -- asyncio.gather --> NEB[Nebius Token Factory<br/>NVIDIA Nemotron]
+  NEB --> DEDUP[Dedupe + rank]
+  DEDUP --> TAV[Tavily live verification]
+  TAV --> DB[(SQLite)]
+  DB --> EXP[Exporter]
+  EXP --> COMP[Composio] -.fallback.-> GH[GitHub REST API] -.fallback.-> MD[Markdown / JSON report]
 ```
 
-## Setup
+**Demo Mode.** If `NEBIUS_API_KEY` or `TAVILY_API_KEY` is missing, or Demo Mode is toggled on, scans use the same crawler (or a built-in sample page if Chromium/the target is unavailable) with deterministic rule-based findings and curated references. Everything is labelled `DEMO MODE`. No external LLM/search calls are made.
 
-The integration values below are placeholders. Add your own credentials to a local `.env` file and keep it out of version control.
+## Quick start (local)
 
-```dotenv
-NEBIUS_API_KEY=
-TAVILY_API_KEY=
-COMPOSIO_API_KEY=
-GITHUB_TOKEN=
-```
-
-Copy `.env.example` to `.env`, then fill in the values for the services you configure. Do not commit `.env`.
-
-## Quickstart
-
-The commands below describe the intended backend and frontend layout. The runtime folders are not part of this starter scaffold yet.
+Requirements: Python 3.11+, Node 20+.
 
 ```bash
-cp .env.example .env          # add keys, or leave empty for Demo Mode
+cp .env.example .env            # add keys, or leave empty for Demo Mode
 
-# Backend
-cd backend && python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && playwright install chromium   # Linux also: playwright install-deps chromium
+# Backend (terminal 1)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium     # on Linux also: playwright install-deps chromium
 uvicorn app.main:app --reload --port 8000
 
-# Frontend (second terminal)
-cd frontend && npm install && npm run dev                        # http://localhost:5173
+# Frontend (terminal 2)
+cd frontend
+npm install
+npm run dev                     # http://localhost:5173 (proxies /api to :8000)
 ```
 
-## Hackathon submission
+Run tests / production build:
 
-PhantomQA is being developed for the **Nebius AI Builder Hackathon (March 2027)**.
+```bash
+cd backend && pytest -q
+cd frontend && npm run build
+```
+
+## Docker
+
+```bash
+cp .env.example .env
+docker compose up --build
+# UI:  http://localhost:8080     API: http://localhost:8000/api/health
+```
+
+## Configuration
+
+| Variable | Default | Description |
+|---|---|---|
+| `NEBIUS_API_KEY` | – | Nebius Token Factory key. Empty ⇒ Demo Mode |
+| `NEBIUS_BASE_URL` | `https://api.tokenfactory.nebius.com/v1` | Token Factory endpoint |
+| `NEBIUS_MODEL` | `nvidia/Llama-3_1-Nemotron-Ultra-253B-v1` | Model ID (any Token Factory model) |
+| `TAVILY_API_KEY` | – | Tavily key. Empty ⇒ Demo Mode |
+| `COMPOSIO_API_KEY` | – | Enables Composio GitHub export |
+| `COMPOSIO_ENTITY_ID` | `default` | Composio entity (user) id |
+| `COMPOSIO_CONNECTED_ACCOUNT_ID` | – | Optional specific connected GitHub account |
+| `GITHUB_TOKEN` | – | Fallback: direct GitHub REST export |
+| `MAX_CONCURRENT_SCANS` | `2` | Parallel scans |
+| `SCAN_TIMEOUT_SEC` | `240` | Hard per-scan timeout |
+| `ALLOWED_ORIGINS` | localhost dev origins | CORS, comma-separated |
+| `ALLOW_LOCAL_TARGETS` | `false` | **Dev only**: disable SSRF blocking |
+| `DB_PATH` | `phantomqa.db` | SQLite file |
+
+Export priority: Composio → GitHub token → "not configured" (reports remain downloadable).
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/health` | Status, model, which integrations are live vs demo |
+| POST | `/api/scans` | Start a scan: `{url, repo?, desktop, mobile, demo_mode, personas[], model?}` → `{scan_id}` |
+| GET | `/api/scans/{id}/stream` | SSE progress (`event: progress`; resumable with `?after=<seq>`) |
+| GET | `/api/scans` | Scan history |
+| GET | `/api/scans/{id}` | Full result: findings, screenshots, telemetry |
+| DELETE | `/api/scans/{id}` | Delete a scan |
+| POST | `/api/scans/{id}/export` | `{finding_ids[], repo?}` → create GitHub issues |
+| GET | `/api/scans/{id}/report?format=md\|json` | Download report |
+
+## Security notes
+
+- Only `http(s)` targets. Hostnames are resolved and loopback, RFC1918, link-local, CGNAT, and cloud-metadata (`169.254.169.254`, etc.) addresses are rejected; the crawler also re-checks browser requests and redirects.
+- API keys live only in backend env; they are redacted from logs and error responses and never sent to the browser.
+- LLM output is parsed as data (strict JSON + Pydantic validation); it is never executed. The frontend never uses `dangerouslySetInnerHTML`; external links are restricted to `http(s)` and use `rel="noopener noreferrer"`.
+- Page content is sent to the model as untrusted data with explicit instructions to ignore any instructions inside it.
+- Only scan sites you are authorized to test.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
