@@ -11,6 +11,9 @@ from ..models import (
     Finding, PersonaId, PersonaState, RawFinding, ScanProgressEvent, ScanRequest, ScanResult, Severity, Stage,
     Telemetry, utcnow,
 )
+from .axe_findings import axe_findings
+from .critic import critique
+from .grounding import ground
 from .crawler import CrawlError, TargetNotAllowed, BrowserUnavailable, crawl_target, sample_pages
 from .nebius_client import NebiusClient
 from .personas import PersonaRun, run_swarm
@@ -212,7 +215,42 @@ class ScanManager:
         if runs and all(r.error for r in runs):
             raise CrawlError("All personas failed: " + (runs[0].error or "unknown error"))
 
-        # 3) dedupe + verify ---------------------------------------------------------
+        # 3) quality filters: ground in evidence -> self-critique -> add deterministic axe-core findings --
+        t = scan.telemetry
+        if not demo:
+            grounded = ground(raw, pages)
+            t.grounding_checked, t.grounding_dropped = grounded.checked, len(grounded.dropped)
+            raw = grounded.kept
+            if grounded.dropped:
+                note = f"Evidence check dropped {len(grounded.dropped)} of {grounded.checked} AI findings the page did not support."
+                scan.notes.append(note)
+                emit("note", note, stage=Stage.verifying)
+            if client is not None and any(f.origin == "llm" for f in raw):
+                emit("stage", "Self-critique: a skeptical reviewer pass over the findings", stage=Stage.verifying)
+                crit = await critique(client, raw, pages, model=req.model)
+                raw = crit.kept
+                t.critic_reviewed, t.critic_dropped, t.critic_adjusted = crit.reviewed, len(crit.dropped), crit.adjusted
+                t.nebius_latency_ms += crit.latency_ms
+                t.nebius_calls += crit.calls
+                t.prompt_tokens += crit.prompt_tokens
+                t.completion_tokens += crit.completion_tokens
+                if crit.error:
+                    scan.notes.append(crit.error)
+                    emit("note", crit.error, stage=Stage.verifying)
+                elif crit.dropped or crit.adjusted:
+                    note = f"Self-critique dropped {len(crit.dropped)} and re-rated {crit.adjusted} findings."
+                    scan.notes.append(note)
+                    emit("note", note, stage=Stage.verifying)
+        if PersonaId.accessibility_auditor in scan.personas:
+            axe = axe_findings(pages)
+            t.axe_findings = len(axe)
+            raw.extend(axe)
+            if axe:
+                emit("note", f"axe-core reported {len(axe)} accessibility rule violations", stage=Stage.verifying)
+            elif not any(p.axe_ran for p in pages) and any(p.source == "playwright" for p in pages):
+                scan.notes.append("axe-core could not run on this page (blocked or failed); accessibility findings come from the AI persona only.")
+
+        # 4) dedupe + verify ---------------------------------------------------------
         merged = deduplicate(raw)
         merged.sort(key=lambda f: (f.severity.rank, -f.confidence))
         emit("stage", f"Verifying {sum(1 for f in merged if f.severity != Severity.low)} findings against live standards", stage=Stage.verifying)
@@ -235,9 +273,9 @@ class ScanManager:
                 affected_element=f.affected_element[:300], description=f.description, repro_steps=f.repro_steps[:12],
                 suggested_fix=f.suggested_fix, standards_query=f.standards_query, confidence=f.confidence,
                 also_found_by=f.also_found_by, citations=c, verified=bool(c), demo=demo,
+                origin=f.origin, evidence_score=f.evidence_score, critic_note=f.critic_note,
             ))
         scan.findings = findings
-        t = scan.telemetry
         t.total_findings = len(findings)
         t.critical = sum(f.severity == Severity.critical for f in findings)
         t.high = sum(f.severity == Severity.high for f in findings)

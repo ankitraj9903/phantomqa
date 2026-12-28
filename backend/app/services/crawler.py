@@ -11,6 +11,7 @@ import zlib
 from typing import Optional
 from urllib.parse import urlsplit
 
+from .axe_findings import RUN_AXE_JS, axe_source
 from ..models import CapturedPage, FailedRequest, ViewportName
 
 VIEWPORTS: dict[str, tuple[int, int]] = {"desktop": (1440, 900), "mobile": (390, 844)}
@@ -316,6 +317,16 @@ EXTRACT_JS = r"""
 # --------------------------------------------------------------------- Crawling
 
 
+async def _run_axe(page) -> tuple[list[dict], bool]:
+    """Inject vendored axe-core over CDP (not subject to the page's CSP) and collect violations. Never raises."""
+    try:
+        await page.evaluate(axe_source())
+        result = await asyncio.wait_for(page.evaluate(RUN_AXE_JS), timeout=20)
+        return (result if isinstance(result, list) else []), True
+    except Exception:  # noqa: BLE001 - axe is an enhancement; the crawl must still succeed
+        return [], False
+
+
 def _truncate(text: str, limit: int = 6000) -> str:
     text = "\n".join(line.strip() for line in text.splitlines() if line.strip())
     if len(text) <= limit:
@@ -433,6 +444,8 @@ async def crawl_target(
                     pass
                 load_ms = int((time.perf_counter() - t0) * 1000)
                 data = await page.evaluate(EXTRACT_JS)
+                axe_violations, axe_ran = await _run_axe(page)
+                data["axe_violations"], data["axe_ran"] = axe_violations, axe_ran
                 shot = await page.screenshot(type="png", full_page=False)
                 data["visible_text"] = _truncate(data.get("visible_text", ""))
                 return CapturedPage.model_validate(

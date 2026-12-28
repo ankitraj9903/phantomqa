@@ -125,3 +125,9 @@ Export priority: Composio → GitHub token → "not configured" (reports remain 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Quality pipeline
+
+Every scan runs: crawl (+ real axe-core 4.14.1 in the browser) -> persona analysis -> **evidence grounding** (drops findings whose selectors/claims the page snapshot does not support) -> **self-critique** (a second LLM pass that may drop at most 60% and never touches axe/rule findings; fails open) -> dedupe -> Tavily verification.
+
+Offline benchmark (no network/LLM): `cd backend && python -m benchmarks.run` — measures recall on labelled fixtures, false positives on a clean page, and hallucination-drop rate. It also runs inside pytest.

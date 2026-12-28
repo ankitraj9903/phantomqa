@@ -16,6 +16,7 @@ export function TelemetryStrip({ scan }: { scan: ScanResult }) {
     <div className="glass flex flex-wrap divide-x divide-line overflow-hidden" aria-label="Telemetry summary">
       <Cell label="Findings" value={t.total_findings} accent="text-lime" />
       <Cell label="Critical / High" value={`${t.critical} / ${t.high}`} accent={t.critical + t.high > 0 ? "text-coral" : undefined} />
+      <Cell label="Quality gates" value={`${t.axe_findings ?? 0} axe · ${t.grounding_dropped ?? 0} ungrounded · ${t.critic_dropped ?? 0} critic-dropped`} accent="text-cyan" />
       <Cell label="Model" value={t.model || "—"} mono />
       <Cell label="Token Factory latency" value={scan.demo_mode ? "n/a (demo)" : `${fmtMs(t.nebius_latency_ms)} · ${t.nebius_calls} calls`} accent="text-cyan" />
       <Cell label="Tokens" value={scan.demo_mode ? "—" : (t.prompt_tokens + t.completion_tokens).toLocaleString()} mono />

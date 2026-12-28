@@ -51,6 +51,8 @@ export function FindingCard({ f, selected, onSelect, onCopyResult }: { f: Findin
               <span className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${sevStyle[f.severity]}`}>{f.severity}</span>
               <span className={`flex items-center gap-1 text-xs ${p.color}`}><p.icon size={12} /> {p.name}</span>
               {f.demo && <span className="rounded border border-amber/40 bg-amber/10 px-1.5 py-0.5 font-mono text-[10px] text-amber">DEMO MODE</span>}
+              {f.origin === "axe" && <span className="rounded border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan" title="Detected by the axe-core engine in a real browser">AXE-CORE</span>}
+              {f.origin === "llm" && f.evidence_score != null && <span className="font-mono text-[10px] text-slate-400" title={f.critic_note || "Share of the claim backed by the page snapshot"}>evidence {Math.round(f.evidence_score * 100)}%</span>}
               {f.verified && <span className="flex items-center gap-1 text-[11px] text-lime"><ShieldCheck size={12} /> verified</span>}
               {f.exported && <span className="rounded border border-lime/40 bg-lime/10 px-1.5 py-0.5 text-[10px] text-lime">exported</span>}
             </div>

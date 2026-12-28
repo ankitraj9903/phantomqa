@@ -161,6 +161,25 @@ class FailedRequest(BaseModel):
     status: int
 
 
+class AxeNode(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    selector: str = ""
+    html: str = ""
+    summary: str = ""
+
+
+class AxeViolation(BaseModel):
+    """One axe-core rule violation (https://github.com/dequelabs/axe-core) on a page."""
+
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    impact: Optional[str] = None
+    help: str = ""
+    help_url: str = ""
+    tags: list[str] = Field(default_factory=list)
+    nodes: list[AxeNode] = Field(default_factory=list)
+
+
 class CapturedPage(BaseModel):
     model_config = ConfigDict(extra="ignore")
     viewport: ViewportName
@@ -181,6 +200,8 @@ class CapturedPage(BaseModel):
     failed_requests: list[FailedRequest] = Field(default_factory=list)
     contrast_issues: list[ContrastIssue] = Field(default_factory=list)
     horizontal_overflow: bool = False
+    axe_violations: list[AxeViolation] = Field(default_factory=list)
+    axe_ran: bool = False
     load_ms: int = 0
     source: Literal["playwright", "sample"] = "playwright"
     screenshot_b64: Optional[str] = None
@@ -209,6 +230,9 @@ class RawFinding(BaseModel):
     standards_query: str = ""
     confidence: float = 0.6
     also_found_by: list[PersonaId] = Field(default_factory=list)
+    origin: Literal["llm", "rules", "axe"] = "llm"
+    evidence_score: Optional[float] = None
+    critic_note: str = ""
 
     @field_validator("severity", mode="before")
     @classmethod
@@ -272,6 +296,9 @@ class Finding(BaseModel):
     demo: bool = False
     exported: bool = False
     issue_url: Optional[str] = None
+    origin: Literal["llm", "rules", "axe"] = "llm"
+    evidence_score: Optional[float] = None
+    critic_note: str = ""
 
 
 class PersonaState(BaseModel):
@@ -309,6 +336,12 @@ class Telemetry(BaseModel):
     tavily_sources: int = 0
     crawl_ms: int = 0
     total_ms: int = 0
+    axe_findings: int = 0
+    grounding_checked: int = 0
+    grounding_dropped: int = 0
+    critic_reviewed: int = 0
+    critic_dropped: int = 0
+    critic_adjusted: int = 0
 
 
 ScanStatus = Literal["queued", "running", "completed", "failed"]

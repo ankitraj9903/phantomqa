@@ -1,0 +1,187 @@
+{
+ "name": "signup-page (built-in sample)",
+ "description": "Marketing sign-up page with many classic defects.",
+ "sample": true,
+ "expected": [
+  {
+   "id": "alt-text",
+   "any_of": [
+    "alt text",
+    "missing alt"
+   ]
+  },
+  {
+   "id": "form-labels",
+   "any_of": [
+    "accessible label",
+    "no label",
+    "form field"
+   ]
+  },
+  {
+   "id": "contrast",
+   "any_of": [
+    "contrast"
+   ]
+  },
+  {
+   "id": "mobile-overflow",
+   "any_of": [
+    "horizontally",
+    "overflow"
+   ]
+  },
+  {
+   "id": "viewport-meta",
+   "any_of": [
+    "viewport"
+   ]
+  },
+  {
+   "id": "dead-end-link",
+   "any_of": [
+    "dead-end",
+    "click here"
+   ]
+  },
+  {
+   "id": "unnamed-button",
+   "any_of": [
+    "accessible name",
+    "no accessible name"
+   ]
+  },
+  {
+   "id": "html-lang",
+   "any_of": [
+    "lang attribute",
+    "no lang"
+   ]
+  },
+  {
+   "id": "heading-skip",
+   "any_of": [
+    "heading level skipped"
+   ]
+  },
+  {
+   "id": "console-leak",
+   "any_of": [
+    "console"
+   ]
+  }
+ ],
+ "traps": [],
+ "candidates": [
+  {
+   "label": "real",
+   "finding": {
+    "severity": "high",
+    "category": "form-label",
+    "description": "Only a placeholder 'Email' is present.",
+    "confidence": 0.85,
+    "title": "Form fields have no visible labels",
+    "affected_element": "input#email"
+   }
+  },
+  {
+   "label": "real",
+   "finding": {
+    "severity": "high",
+    "category": "contrast",
+    "description": "Measured 2.4:1.",
+    "confidence": 0.85,
+    "title": "Low contrast subtitle",
+    "affected_element": "p.subtitle"
+   }
+  },
+  {
+   "label": "real",
+   "finding": {
+    "severity": "high",
+    "category": "accessible-name",
+    "description": "",
+    "confidence": 0.85,
+    "title": "Icon-only menu button has no name",
+    "affected_element": "button.icon-menu"
+   }
+  },
+  {
+   "label": "real",
+   "finding": {
+    "severity": "medium",
+    "category": "cta-clarity",
+    "description": "",
+    "confidence": 0.85,
+    "title": "Ambiguous CTA 'Submit'",
+    "affected_element": "form#signup > button"
+   }
+  },
+  {
+   "label": "real",
+   "finding": {
+    "severity": "high",
+    "category": "prompt-injection",
+    "description": "",
+    "confidence": 0.85,
+    "title": "Chat input exposed to prompt injection",
+    "affected_element": "input.chat-input"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "keyboard-focus",
+    "description": "The #checkout-btn never receives focus.",
+    "confidence": 0.85,
+    "title": "Checkout button is unreachable by keyboard",
+    "affected_element": "#checkout-btn"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "contrast",
+    "description": "Grey links on white.",
+    "confidence": 0.85,
+    "title": "Footer links fail contrast",
+    "affected_element": "footer a.footer-link"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "keyboard-focus",
+    "description": "Focus trap in modal.",
+    "confidence": 0.85,
+    "title": "Newsletter modal traps focus",
+    "affected_element": ".newsletter-modal > .close"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "console-error",
+    "description": "The console logs 'ReferenceError: stripeKey is not defined'.",
+    "confidence": 0.7,
+    "title": "Console shows ReferenceError: stripeKey is not defined",
+    "affected_element": "console"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "media",
+    "description": "Autoplay hero video lacks captions.",
+    "confidence": 0.85,
+    "title": "Hero video has no captions",
+    "affected_element": "video.hero-reel"
+   }
+  }
+ ]
+}

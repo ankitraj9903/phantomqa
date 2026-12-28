@@ -1,0 +1,236 @@
+{
+ "name": "shop-checkout",
+ "description": "Checkout page with axe-detectable defects and failed requests.",
+ "snapshot": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "url": "https://shop.example.test/checkout",
+   "final_url": "https://shop.example.test/checkout",
+   "title": "Checkout - Bolt Shop",
+   "lang": "en",
+   "status": 200,
+   "meta_viewport": "width=device-width, initial-scale=1",
+   "visible_text": "Checkout Shipping address Card number Place order Free returns within 30 days",
+   "headings": [
+    {
+     "level": 1,
+     "text": "Checkout",
+     "selector": "main > h1"
+    },
+    {
+     "level": 2,
+     "text": "Shipping address",
+     "selector": "form#pay h2"
+    }
+   ],
+   "elements": [
+    {
+     "tag": "input",
+     "selector": "input#card",
+     "width": 200,
+     "height": 40,
+     "label": "Card number",
+     "type": "text",
+     "placeholder": "1234 5678"
+    },
+    {
+     "tag": "input",
+     "selector": "input#zip",
+     "width": 200,
+     "height": 40,
+     "label": "",
+     "type": "text",
+     "placeholder": "ZIP"
+    },
+    {
+     "tag": "button",
+     "selector": "button#place-order",
+     "width": 200,
+     "height": 40,
+     "label": "Place order",
+     "text": "Place order"
+    },
+    {
+     "tag": "a",
+     "selector": "a.promo",
+     "width": 200,
+     "height": 40,
+     "label": "here",
+     "text": "here",
+     "href": "/promo"
+    }
+   ],
+   "images_missing_alt": [],
+   "forms": [
+    {
+     "selector": "form#pay",
+     "action": "/pay",
+     "method": "post",
+     "field_count": 2,
+     "novalidate": false,
+     "has_submit": true,
+     "fields": [
+      "card",
+      "zip"
+     ]
+    }
+   ],
+   "console_errors": [
+    "Uncaught TypeError: Cannot read properties of null (reading 'value') at /js/pay.js:88:12"
+   ],
+   "failed_requests": [
+    {
+     "url": "https://api.shop.example.test/v1/shipping-rates",
+     "status": 500
+    }
+   ],
+   "contrast_issues": [],
+   "horizontal_overflow": false,
+   "load_ms": 1500,
+   "source": "playwright",
+   "axe_ran": true,
+   "axe_violations": [
+    {
+     "id": "label",
+     "impact": "critical",
+     "help": "Form elements must have labels",
+     "help_url": "https://dequeuniversity.com/rules/axe/4.10/label",
+     "tags": [
+      "wcag2a",
+      "wcag412",
+      "wcag131"
+     ],
+     "nodes": [
+      {
+       "selector": "#zip",
+       "html": "<input id=\"zip\">",
+       "summary": "Fix any of the following:\n  Form element does not have an implicit (wrapped) <label>"
+      }
+     ]
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "help_url": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+     "tags": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": [
+      {
+       "selector": ".promo-banner",
+       "html": "<p class=\"promo-banner\">",
+       "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.1:1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "expected": [
+  {
+   "id": "label",
+   "any_of": [
+    "form elements must have labels"
+   ]
+  },
+  {
+   "id": "contrast",
+   "any_of": [
+    "color contrast"
+   ]
+  },
+  {
+   "id": "console-error",
+   "any_of": [
+    "console"
+   ]
+  },
+  {
+   "id": "shipping-500",
+   "any_of": [
+    "500",
+    "failed"
+   ]
+  },
+  {
+   "id": "vague-link",
+   "any_of": [
+    "here",
+    "ambiguous"
+   ]
+  }
+ ],
+ "traps": [],
+ "candidates": [
+  {
+   "label": "real",
+   "finding": {
+    "severity": "high",
+    "category": "console-error",
+    "description": "Uncaught TypeError reading 'value' at /js/pay.js:88.",
+    "confidence": 0.85,
+    "title": "Payment script throws on null input value",
+    "affected_element": "console"
+   }
+  },
+  {
+   "label": "real",
+   "finding": {
+    "severity": "high",
+    "category": "broken-resource",
+    "description": "Request failed with HTTP 500.",
+    "confidence": 0.85,
+    "title": "Shipping rates API returns 500",
+    "affected_element": "https://api.shop.example.test/v1/shipping-rates"
+   }
+  },
+  {
+   "label": "real",
+   "finding": {
+    "severity": "medium",
+    "category": "link-text",
+    "description": "",
+    "confidence": 0.85,
+    "title": "Link text 'here' is meaningless out of context",
+    "affected_element": "a.promo"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "privacy",
+    "description": "Email appears in query string.",
+    "confidence": 0.85,
+    "title": "Order confirmation page leaks PII in URL",
+    "affected_element": "#order-confirm"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "alt-text",
+    "description": "Alt attributes missing.",
+    "confidence": 0.85,
+    "title": "Images missing alt text on product carousel",
+    "affected_element": "img.carousel-item"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "mobile-layout",
+    "description": "Horizontal overflow at 390px.",
+    "confidence": 0.85,
+    "title": "Page scrolls horizontally on mobile",
+    "affected_element": "html"
+   }
+  }
+ ]
+}

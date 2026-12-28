@@ -43,6 +43,9 @@ export interface Finding {
   demo: boolean;
   exported: boolean;
   issue_url: string | null;
+  origin?: "llm" | "rules" | "axe";
+  evidence_score?: number | null;
+  critic_note?: string;
 }
 
 export interface PersonaState { persona: PersonaId; stage: Stage; latency_ms: number; finding_count: number; error: string | null }
@@ -74,6 +77,8 @@ export interface Telemetry {
   total_findings: number; critical: number; high: number; medium: number; low: number;
   model: string; nebius_latency_ms: number; nebius_calls: number; prompt_tokens: number; completion_tokens: number;
   tavily_queries: number; tavily_sources: number; crawl_ms: number; total_ms: number;
+  axe_findings?: number; grounding_checked?: number; grounding_dropped?: number;
+  critic_reviewed?: number; critic_dropped?: number; critic_adjusted?: number;
 }
 
 export interface ScanResult {

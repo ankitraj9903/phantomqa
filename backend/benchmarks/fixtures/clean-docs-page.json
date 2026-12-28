@@ -1,0 +1,115 @@
+{
+ "name": "clean-docs-page",
+ "description": "A well-built page. Anything the rules engine reports here is a false positive.",
+ "snapshot": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "url": "https://docs.example.test/",
+   "final_url": "https://docs.example.test/",
+   "title": "Docs - Example",
+   "lang": "en",
+   "status": 200,
+   "meta_viewport": "width=device-width, initial-scale=1",
+   "visible_text": "Documentation Getting started Install the CLI with npm install example-cli then run example init",
+   "headings": [
+    {
+     "level": 1,
+     "text": "Documentation",
+     "selector": "main > h1"
+    },
+    {
+     "level": 2,
+     "text": "Getting started",
+     "selector": "main > h2"
+    }
+   ],
+   "elements": [
+    {
+     "tag": "a",
+     "selector": "nav a.home",
+     "width": 200,
+     "height": 40,
+     "label": "Home",
+     "text": "Home",
+     "href": "/"
+    },
+    {
+     "tag": "a",
+     "selector": "nav a.guide",
+     "width": 200,
+     "height": 40,
+     "label": "Read the install guide",
+     "text": "Read the install guide",
+     "href": "/install"
+    }
+   ],
+   "images_missing_alt": [],
+   "forms": [],
+   "console_errors": [],
+   "failed_requests": [],
+   "contrast_issues": [],
+   "horizontal_overflow": false,
+   "load_ms": 400,
+   "source": "playwright",
+   "axe_ran": true,
+   "axe_violations": []
+  }
+ ],
+ "expected": [],
+ "traps": [
+  {
+   "id": "no-findings",
+   "any_of": [
+    ""
+   ]
+  }
+ ],
+ "candidates": [
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "alt-text",
+    "description": "Logo has no alt.",
+    "confidence": 0.85,
+    "title": "Images missing alt text",
+    "affected_element": "img.logo"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "contrast",
+    "description": "Grey text on white.",
+    "confidence": 0.85,
+    "title": "Low contrast in sidebar",
+    "affected_element": "aside .nav-item"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "input-validation",
+    "description": "No maxlength.",
+    "confidence": 0.85,
+    "title": "Search form submits without validation",
+    "affected_element": "form.search-form"
+   }
+  },
+  {
+   "label": "hallucinated",
+   "finding": {
+    "severity": "high",
+    "category": "dead-end",
+    "description": "Link goes nowhere.",
+    "confidence": 0.85,
+    "title": "Install guide link is a dead end",
+    "affected_element": "#install-cta"
+   }
+  }
+ ]
+}
